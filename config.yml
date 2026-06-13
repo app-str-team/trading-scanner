@@ -1,0 +1,271 @@
+# config.yaml
+# Complete Dow Theory & RSI Scanner Execution Matrix
+
+# ==========================================
+# 1. SMART UNIVERSES
+# Broad market indices with strict market cap boundaries (in Crores).
+# This prevents a mid-cap stock from showing up in a micro-cap scan.
+# ==========================================
+universes:
+  # --- Large Cap Segment ---
+  nifty_50:
+    segment: "Nifty 50"
+    min_mcap: 50000
+    max_mcap: null
+  nifty_next_50:
+    segment: "Nifty Next 50"
+    min_mcap: 20000
+    max_mcap: null
+  nifty_100:
+    segment: "Nifty 100"
+    min_mcap: 20000
+    max_mcap: null
+    
+  # --- Mid Cap Segment ---
+  nifty_midcap_50:
+    segment: "Nifty Midcap 50"
+    min_mcap: 5000
+    max_mcap: 20000
+  nifty_midcap_100:
+    segment: "Nifty Midcap 100"
+    min_mcap: 5000
+    max_mcap: 20000
+  nifty_midcap_150:
+    segment: "Nifty Midcap 150"
+    min_mcap: 5000
+    max_mcap: 20000
+    
+  # --- Small & Micro Cap Segment ---
+  nifty_smallcap_250:
+    segment: "Nifty Smallcap 250"
+    min_mcap: 1000
+    max_mcap: 5000
+  nifty_microcap_250:
+    segment: "Nifty Microcap 250"
+    min_mcap: 0
+    max_mcap: 1000
+    
+  # --- Broad Market Combos ---
+  nifty_200:
+    segment: "Nifty 200"
+    min_mcap: 5000  # Captures Large + Mid
+    max_mcap: null
+  nifty_500:
+    segment: "Nifty 500"
+    min_mcap: 1000  # Captures Large + Mid + Small
+    max_mcap: null
+
+# ==========================================
+# 2. SECTORS & THEMES
+# Official NSE sectoral and thematic indices.
+# ==========================================
+sectors:
+  # Traditional Sectors
+  - "Nifty Auto"
+  - "Nifty Energy"
+  - "Nifty FMCG"
+  - "Nifty Healthcare"
+  - "Nifty Infrastructure"
+  - "Nifty IT"
+  - "Nifty Media"
+  - "Nifty Metal"
+  - "Nifty Oil & Gas"
+  - "Nifty Pharma"
+  - "Nifty Private Bank"
+  - "Nifty PSU Bank"
+  - "Nifty Realty"
+  
+  # Thematic Indices
+  - "Nifty EV & New Age Automotive"
+  - "Nifty India Defence"
+  - "Nifty India Digital"
+  - "Nifty India Infrastructure & Logistics"
+  - "Nifty Rural"
+  - "Nifty Transportation & Logistics"
+
+# ==========================================
+# 3. EXECUTION JOBS
+# The engine loops through these jobs, combining the arrays 
+# to generate the exact Chartink queries dynamically.
+# ==========================================
+jobs:
+  # ---------------------------------------------------------
+  # JOB 1: Deep Value & Wyckoff Accumulation Hunting
+  # Best run on smaller caps with longer lookback periods.
+  # ---------------------------------------------------------
+  - name: "Deep_Value_Hunting"
+    universes: 
+      - "nifty_midcap_150"
+      - "nifty_smallcap_250"
+      - "nifty_microcap_250"
+    strategies: 
+      - "Value_Accumulation"
+    periods: 
+      - 75  # Long term trend consistency requirement
+      - 50
+      - 25
+
+  # ---------------------------------------------------------
+  # JOB 2: Institutional Breakouts & Trend Riding
+  # Best run on highly liquid large and mid-caps.
+  # ---------------------------------------------------------
+  - name: "Bluechip_Breakouts"
+    universes: 
+      - "nifty_100"
+      - "nifty_midcap_50"
+    strategies: 
+      - "Value_Accumulation"
+      - "Structural_Breakout"
+      - "Trend_Riding"
+    periods: 
+      - 25
+      - 50
+      - 75
+
+ # ---------------------------------------------------------
+  # JOB 3: Sector Rotation & Thematic Scans
+  # Scans all themes for current momentum leaders.
+  # ---------------------------------------------------------
+  - name: "Thematic_Momentum"
+    sectors:
+      - "Nifty India Defence"
+      - "Nifty EV & New Age Automotive"
+      - "Nifty India Digital"
+      - "Nifty Rural"
+      - "Nifty Transportation & Logistics"
+      - "Nifty Infrastructure"
+      - "Nifty Auto"
+      - "Nifty IT"
+      - "Nifty Pharma"
+      - "Nifty FMCG"
+      - "Nifty Metal"
+      - "Nifty Energy"
+      - "Nifty PSU Bank"
+      - "Nifty Private Bank"
+      - "Nifty Realty"
+      - "Nifty Media"
+      - "Nifty Oil & Gas"
+      - "Nifty Healthcare"
+      - "Nifty India Infrastructure & Logistics"
+    strategies: 
+      - "Trend_Riding"
+      - "Structural_Breakout"
+      - "Value_Accumulation"
+    periods: 
+      - 25  # <-- Added for early sector rotation detection
+      - 50
+    # Override market cap to filter out illiquid penny stocks from themes
+    mcap_override:
+      min_mcap: 1000
+      max_mcap: null 
+ 
+      
+# ---------------------------------------------------------
+  # JOB 4: Broad Market Ad-Hoc Scan
+  # ---------------------------------------------------------
+  - name: "Nifty500_Trend_Check"
+    universes: 
+      - "nifty_500"
+    strategies: 
+      - "Trend_Riding"
+    periods: 
+      - 25
+    mcap_override:
+      min_mcap: 5000
+      max_mcap: null
+      
+  # ---------------------------------------------------------    
+  # JOB 5: Broad Market Value Accumulation
+  # Scans the Nifty 500 for long-term base building and accumulation.
+  # ---------------------------------------------------------
+  - name: "Nifty500_Value_Accumulation"
+    universes: 
+      - "nifty_500"
+    strategies: 
+      - "Value_Accumulation"
+    periods: 
+      - 75
+    mcap_override:
+      min_mcap: 1000
+      max_mcap: null      
+    max_base_depth: 0.25
+    
+  # ---------------------------------------------------------
+  # JOB 6: Broad Market structural breakout
+  # ---------------------------------------------------------
+  - name: "Nifty500_Structural_Breakout"
+    universes: 
+      - "nifty_500"
+    strategies: 
+      - "Structural_Breakout"
+    periods: 
+      - 50
+    mcap_override:
+      min_mcap: 5000
+      max_mcap: null      
+      
+      
+  # ---------------------------------------------------------
+  # JOB 6: Largecap value accumulation
+  # ---------------------------------------------------------
+  - name: "Nifty100_Value_Accumulation"
+    universes: 
+      - "nifty_100"
+    strategies: 
+      - "Value_Accumulation"
+    periods: 
+      - 75
+    mcap_override:
+      min_mcap: 10000
+      max_mcap: null
+    max_base_depth: 0.25
+
+  # ---------------------------------------------------------
+  # Whenever you want to deep-dive into a specific sector, you just open the YAML, change that one single line, and save it.
+  # JOB 7: Single Sector Deep Dive Template
+  # Just change the sector name below to run the full matrix on it.
+  # ---------------------------------------------------------
+  - name: "Sector_Deep_Dive"
+    sectors:
+      - "Nifty IT"  # <--- Change this to whatever you want to scan today
+    strategies: 
+      - "Value_Accumulation"
+      - "Structural_Breakout"
+      - "Trend_Riding"
+    periods: 
+      - 25
+      - 50
+      - 75
+    mcap_override:
+      min_mcap: null
+      max_mcap: null
+      
+  # ---------------------------------------------------------
+  # JOB 8: SD Cloud Trend Following
+  # Hunts for active, 8-point institutional trend breakouts.
+  # ---------------------------------------------------------
+  - name: "Nifty500_SD_Cloud_Breakouts"
+    universes: 
+      - "nifty_500"
+    strategies: 
+      - "SD_Cloud_Buy"
+    periods: 
+      - 75
+    mcap_override:
+      min_mcap: 1000
+      max_mcap: null  
+
+  # ---------------------------------------------------------
+  # JOB 9: SD Cloud Early Reversal (Contra Trades)
+  # Catches the exact moment short-term momentum flips upward.
+  # ---------------------------------------------------------
+  - name: "Nifty500_Early_Reversals"
+    universes: 
+      - "nifty_500"
+    strategies: 
+      - "SD_Cloud_Early_Reversal"
+    periods: 
+      - 75
+    mcap_override:
+      min_mcap: 1000
+      max_mcap: null      
